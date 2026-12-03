@@ -27,6 +27,12 @@ import type {
   ExercisePart,
   Text,
 } from "grammar-sdk/exercise";
+import { TextPart, type PlaceholderLanguage } from "./TextPart";
+
+const ANSWER_PLACEHOLDERS: Record<PlaceholderLanguage, string> = {
+  ru: "ответ",
+  en: "answer",
+} as const;
 
 const AcceptableAnswers = (props: {
   answer: Answer;
@@ -171,23 +177,9 @@ const EditAnswer = (props: {
   );
 };
 
-const TextPart = (props: { text: Text; onChange: SetStoreFunction<Text> }) => {
-  const initialValue = props.text.text;
-  return (
-    <span
-      class="inline-block min-w-5 border-gray-400 border-b outline-none"
-      contentEditable
-      onInput={(e) => {
-        props.onChange("text", e.currentTarget.textContent ?? "");
-      }}
-    >
-      {initialValue}
-    </span>
-  );
-};
-
 const AnswerPart = (props: {
   answer: Answer;
+  language: "ru" | "en";
   onChange: SetStoreFunction<Answer>;
 }) => {
   const [open, setOpen] = createSignal(false);
@@ -201,7 +193,11 @@ const AnswerPart = (props: {
       />
 
       <ContextMenuTrigger as="span">
-        <PlainAnswerPart answer={props.answer} onChange={props.onChange} />
+        <PlainAnswerPart
+          answer={props.answer}
+          language={props.language}
+          onChange={props.onChange}
+        />
       </ContextMenuTrigger>
       <ContextMenuContent>
         <ContextMenuItem onClick={() => setOpen(true)}>
@@ -214,12 +210,14 @@ const AnswerPart = (props: {
 
 const PlainAnswerPart = (props: {
   answer: Answer;
+  language: PlaceholderLanguage;
   onChange: SetStoreFunction<Answer>;
 }) => {
   return (
     <input
       class="inline-block min-w-5 border-success border-b text-success outline-none"
       value={props.answer.text}
+      placeholder={ANSWER_PLACEHOLDERS[props.language]}
       onChange={(e) => props.onChange("text", e.currentTarget.value ?? "")}
     />
   );
@@ -234,12 +232,14 @@ const Part = (props: {
       <Match when={props.part.type === "answer"}>
         <AnswerPart
           answer={props.part as Answer}
+          language="ru"
           onChange={props.onChange as SetStoreFunction<Answer>}
         />
       </Match>
       <Match when={props.part.type === "text"}>
         <TextPart
           text={props.part as Text}
+          language="ru"
           onChange={props.onChange as SetStoreFunction<Text>}
         />
       </Match>
@@ -256,12 +256,14 @@ const TranslationPart = (props: {
       <Match when={props.part.type === "answer"}>
         <PlainAnswerPart
           answer={props.part as Answer}
+          language="en"
           onChange={props.onChange as SetStoreFunction<Answer>}
         />
       </Match>
       <Match when={props.part.type === "text"}>
         <TextPart
           text={props.part as Text}
+          language="en"
           onChange={props.onChange as SetStoreFunction<Text>}
         />
       </Match>
